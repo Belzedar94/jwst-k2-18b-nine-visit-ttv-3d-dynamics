@@ -1,0 +1,182 @@
+{
+  "checked_utc": "2026-12-18T22:28:55Z",
+  "bundle_version": "p2_bundle_v6",
+  "target": "K2-18 b / K2-18 c (EPIC 201912552, TIC 388804061, Gaia DR3 3910747531814692736)",
+  "scope_statement": "Bounded live search of public arXiv, Zenodo, local SkyDex FTS5 index, upstream SkyDex GitHub, Wu+2026 GitHub timing file, and known SciScape antecedents. Cannot establish universal priority against private, unindexed, or concurrent manuscripts.",
+  "known_antecedents_credited": [
+    {
+      "label": "Cloutier+2017 (A&A 608, A35, arXiv:1707.04292)",
+      "scope": "HARPS radial velocities and initial 8.962 d K2-18 c candidate."
+    },
+    {
+      "label": "Cloutier+2019 (A&A 621, A49, arXiv:1810.04731)",
+      "scope": "Extended HARPS+CARMENES radial velocities and 8.997 d / 8.962 d alias discussion."
+    },
+    {
+      "label": "Radica+2022 (MNRAS 517, 5050, arXiv:2210.08078)",
+      "scope": "9.2072 d RV alias candidate in joint HARPS+CARMENES chromatic analysis."
+    },
+    {
+      "label": "SciScape 8-visit synthesis through o005 (sciscape.io/p/7b67aef1fe8b5913e819d1587d0ad71515c02315693beef5dcbb3052b3d0504d)",
+      "scope": "Public community spectroscopy synthesis of 8 JWST visits through jw02372-o005 (pre-E32)."
+    },
+    {
+      "label": "SciScape HARPS RV noise-model listing (sciscape.io/p/4c32371426e9ee46dc9bb45b426d75161a56ee9062909e29dc0223e66bb07c05)",
+      "scope": "Public community HARPS RV noise-model comparison listing for K2-18."
+    }
+  ],
+  "checks": {
+    "zenodo_24445815_exospectra_v2": {
+      "http_status": 200,
+      "title": "exo-spectra: homogeneous consistency and anomaly catalogs for published exoplanet spectra",
+      "publication_date": "2026-11-22",
+      "doi": "10.5281/zenodo.24445815"
+    },
+    "zenodo_search_jw02372_o006": {
+      "http_status": 200,
+      "query": "\"jw02372\" \"o006\"",
+      "total_hits": 0
+    },
+    "zenodo_search_jw02372_dash_o006": {
+      "http_status": 200,
+      "query": "\"jw02372-o006\"",
+      "total_hits": 0
+    },
+    "zenodo_search_jw02372006001": {
+      "http_status": 200,
+      "query": "\"jw02372006001\"",
+      "total_hits": 0
+    },
+    "arxiv_k218_ttv_search": {
+      "http_status": 200,
+      "n_entries_returned": 1,
+      "entries": [
+        {
+          "id": "http://arxiv.org/abs/1610.07249v1",
+          "published": "2016-10-24T00:04:33Z",
+          "title": "Spitzer Observations Confirm and Rescue the Habitable-Zone Super-Earth K2-18b for Future Characterization"
+        }
+      ]
+    },
+    "wu2026_exoecho3_github_time_csv": {
+      "http_status": 200,
+      "url": "https://raw.githubusercontent.com/bluecloud135/TTV_JWST_paper/main/LC/main/JWST/k2-18b/time.csv",
+      "n_rows": 5,
+      "rows": [
+        {
+          "name": "K2-18b",
+          "median": 2459965.469433089,
+          "+1 sigma": 0.0001543972175568,
+          "-1 sigma": 0.0001542319732834,
+          "epoch": 0,
+          "ID": "2722o1-NIRSpec",
+          "path": "k2-18b/2722o1-NIRSpec/NRS1/S5_emcee_fitparams_ch0.csv"
+        },
+        {
+          "name": "K2-18b",
+          "median": 2460097.2294952273,
+          "+1 sigma": 0.0002646751963766,
+          "-1 sigma": 0.0002626071436679,
+          "epoch": 4,
+          "ID": "2722o3-NIRISS",
+          "path": "k2-18b/2722o3-NIRISS/S5_emcee_fitparams_ch0.csv"
+        },
+        {
+          "name": "K2-18b",
+          "median": 2460327.809192567,
+          "+1 sigma": 0.0001264933453057,
+          "-1 sigma": 0.0001254326925845,
+          "epoch": 11,
+          "ID": "2372o1-NIRSpec",
+          "path": "k2-18b/2372o1-NIRSpec/NRS1/S5_emcee_fitparams_ch0.csv"
+        },
+        {
+          "name": "K2-18b",
+          "median": 2460426.628710191,
+          "+1 sigma": 7.64781580073759e-05,
+          "-1 sigma": 7.680759154027328e-05,
+          "epoch": 14,
+          "ID": "2722o2-MIRI",
+          "path": "k2-18b/2722o2-MIRI/S5_emcee_fitparams_ch0.csv"
+        },
+        {
+          "name": "K2-18b",
+          "median": 2460459.569431961,
+          "+1 sigma": 0.0001585742284078,
+          "-1 sigma": 0.0001576723880134,
+          "epoch": 15,
+          "ID": "2372o7-NIRSpec",
+          "path": "k2-18b/2372o7-NIRSpec/NRS1/S5_emcee_fitparams_ch0.csv"
+        }
+      ]
+    },
+    "local_skydex_fts5": {
+      "status": "OK",
+      "snapshot_info": {
+        "main": "47177546f6161e2a4f37b9c51c4c5df21b011582",
+        "sparse_main": "980ba8289d2f819535514c2bda86e46c10cb3dcc",
+        "updated": 1797629944.0358293,
+        "findings": 1598,
+        "followups": 638,
+        "open_prs": 13,
+        "pr_markdown": 32,
+        "missing": [],
+        "github_queries": 9
+      },
+      "queries": [
+        {
+          "aliases": [
+            "K2-18",
+            "K2-18 b",
+            "K2-18b",
+            "EPIC 201912552",
+            "TIC 388804061"
+          ],
+          "n_hits": 11,
+          "paths": [
+            "findings/alien-life-claims-audit-2026.md",
+            "findings/clarke-exobelt-opacity-limits-kepler-tess.md",
+            "findings/followups/toi-4336-a-b-jwst/code/toi-4336-a-b-background-check/PREREG.md",
+            "findings/followups/toi-4336-a-b-jwst/toi-4336-a-b-background-check.md",
+            "findings/followups/tyc-7182-1579-1-gaia-dr4-ellipsoidal-compact-companion/albireo-confirms-moving-second-spectrum.md",
+            "findings/followups/tyc-7182-1579-1-gaia-dr4-ellipsoidal-compact-companion/non-caii-metal-lines-and-bootstrap-audit.md",
+            "findings/hz-hosts-300k-hephaistos-f.md",
+            "findings/jwst-hst-54-planet-bvoc-refutation.md",
+            "findings/jwst-miri-10planet-industrial-pollution-limits.md",
+            "findings/k2-m-dwarf-transit-candidates-5.md"
+          ]
+        },
+        {
+          "aliases": [
+            "jw02372",
+            "jw02372-o006",
+            "jw02372006001"
+          ],
+          "n_hits": 1,
+          "paths": [
+            "findings/jwst-hst-54-planet-bvoc-refutation.md"
+          ]
+        },
+        {
+          "aliases": [
+            "9.2072",
+            "K2-18 c",
+            "K2-18c"
+          ],
+          "n_hits": 1,
+          "paths": [
+            "findings/k2-m-dwarf-transit-candidates-5.md"
+          ]
+        }
+      ]
+    },
+    "github_skydex_upstream": {
+      "http_status": 200,
+      "head_sha": "25181c787283ca28e43d38a7dabf24a1f97a3aea",
+      "commit_date_utc": "2026-12-18T22:28:48Z",
+      "open_prs_http_status": 200,
+      "open_prs_count": 11,
+      "k218_pr_matches": []
+    }
+  }
+}

@@ -1,0 +1,15 @@
+source,t0_printed,time_scale_printed,utc_to_tdb_add_sec,t0_bjd_tdb_adopted,err_min,err_plus_min,err_minus_min,facility,include_primary_hst,provenance
+K2_Benneke17_v1,2456836.1767,BJD_UTC_assumed,67.184,2456836.17747759,2.448,1.152,3.744,K2,0,Benneke+2017 arXiv:1610.07249 Table 1 & Sec 3.3 (+800/-2600 microdays; K2 scale requires confirmation)
+K2_Benneke17_v2,2456869.11526,BJD_UTC_assumed,67.183,2456869.11603758,1.1232,1.0944,1.152,K2,0,Benneke+2017 arXiv:1610.07249 Table 1 & Sec 3.3 (+760/-800 microdays; K2 scale requires confirmation)
+Spitzer_Benneke17,2457264.39141,BJD_UTC,68.183,2457264.39219916,0.8784,0.8496,0.9072,Spitzer,0,Benneke+2017 arXiv:1610.07249 Table 1 & Sec 3.3 (+590/-630 microdays; explicitly BJD_UTC)
+HST_Tsiaras19_v1,2457363.210869,BJD_TDB,0.0,2457363.210869,0.36,0.432,0.288,HST,1,Tsiaras+2019 arXiv:1909.05218 Supp Table 3 p.30 (HJD_UTC=2457363.21010; +300/-200 microdays)
+HST_Tsiaras19_v2,2457462.02999,BJD_TDB,0.0,2457462.02999,0.288,0.3312,0.2448,HST,1,Tsiaras+2019 arXiv:1909.05218 Supp Table 3 p.30 (HJD_UTC=2457462.02922; +230/-170 microdays)
+HST_Tsiaras19_v3,2457527.91147,BJD_TDB,0.0,2457527.91147,0.288,0.288,0.288,HST,1,Tsiaras+2019 arXiv:1909.05218 Supp Table 3 p.30 (HJD_UTC=2457527.91070; +/-200 microdays)
+HST_Tsiaras19_v4,2457725.551173,BJD_TDB,0.0,2457725.551173,0.36,0.432,0.288,HST,1,Tsiaras+2019 arXiv:1909.05218 Supp Table 3 p.30 (HJD_UTC=2457725.55040; +300/-200 microdays)
+HST_Tsiaras19_v5,2457758.49096,HJD_UTC_DUPLICATE_OMITTED,67.86,2457758.49174542,0.2664,0.3024,0.2304,HST,0,Tsiaras+2019 arXiv:1909.05218 Supp Table 3 p.30 row 5 repeats HJD_UTC in BJD_TDB column; OMITTED from primary 7-visit HST fit
+HST_Tsiaras19_v6,2457791.432286,BJD_TDB,0.0,2457791.432286,0.576,0.576,0.576,HST,1,Tsiaras+2019 arXiv:1909.05218 Supp Table 3 p.30 (HJD_UTC=2457791.43150; +/-400 microdays)
+HST_Tsiaras19_v7,2457857.312218,BJD_TDB,0.0,2457857.312218,0.2304,0.2304,0.2304,HST,1,Tsiaras+2019 arXiv:1909.05218 Supp Table 3 p.30 (HJD_UTC=2457857.31143; +/-160 microdays)
+HST_Tsiaras19_v8,2458087.891996,BJD_TDB,0.0,2458087.891996,0.432,0.432,0.432,HST,1,Tsiaras+2019 arXiv:1909.05218 Supp Table 3 p.30 (HJD_UTC=2458087.89120; +/-300 microdays)
+TESS_S45,2459537.25234,BJD_TDB,0.0,2459537.25234,3.96,3.96,3.96,TESS,0,SPOC 2-min Sector 45 archival transit fit
+TESS_S46,2459570.188708,BJD_TDB,0.0,2459570.188708,3.34,3.34,3.34,TESS,0,SPOC 2-min Sector 46 archival transit fit
+Benneke19_Table2_global_anchor,2457725.551189,BJD_UTC_global_anchor_reference_only,68.184,2457725.5519782,0.0972,0.09648,0.09792,HST_K2_Spitzer_global,0,"Benneke+2019 arXiv:1909.04642 Table 2 p.4 global linear anchor (+67/-68 microdays; P=32.940045+/-0.000010 d; b=0.641+/-0.015); literal UTC->TDB conversion sits +69.6 s from Tsiaras+2019 v4 (reference only, NOT an individual transit)"

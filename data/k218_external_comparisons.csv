@@ -1,0 +1,10 @@
+ep_jwst,obs_key,study,t0_bjd,err_min,notes
+0,jw02722-o001,Schmidt+2025_arXiv2501.18477,2459965.469451,0.04896,Explicit BMJD_TDB 59964.969451 +/- 0.000034
+0,jw02722-o001,Madhusudhan+2023_G395H,2459965.469453,0.04968,59964.969453 +35/-34 microdays
+14,jw02722-o002,Madhusudhan+2025_JexoPipe,2460426.628853,0.11592,60426.128853 +81/-80 microdays
+0,jw02722-o001,Wu+2026_ExoEchoIII_v0.1,2459965.469433089,0.222213017404944,GitHub bluecloud135/TTV_JWST_paper v0.1 LC/main/JWST/k2-18b/time.csv
+4,jw02722-o003,Wu+2026_ExoEchoIII_v0.1,2460097.229495227,0.37964328483203996,Linear 5-visit fit chi2=21.5014/3 dof (p=8.28e-5); printed 24.72 is BIC=21.5014+2*ln(5)
+11,jw02372-o001,Wu+2026_ExoEchoIII_v0.1,2460327.809192567,0.181386747280944,GitHub bluecloud135/TTV_JWST_paper v0.1
+14,jw02722-o002,Wu+2026_ExoEchoIII_v0.1,2460426.628710191,0.1103657396743074,GitHub bluecloud135/TTV_JWST_paper v0.1
+15,jw02372-o007,Wu+2026_ExoEchoIII_v0.1,2460459.569431961,0.227697563823264,GitHub bluecloud135/TTV_JWST_paper v0.1; err=0.000158123 d (13.66 s); quadrature sigma difference computed dynamically in reproduce_all.py
+26,jw02372-o005,ExoSpectra_v2.0_Zenodo24445815,2460821.908706,0.48672,Published 22 Nov 2026 (MD5 2d330a9bc4e66675cc2823d2ba4af4d0) jwst_midtimes_modelfit.csv jw02372005001; +/-0.000338 d

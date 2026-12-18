@@ -1,0 +1,1523 @@
+{
+  "protocol_version": "p2_bundle_v6_frozen_2026-12-18",
+  "prior_versions_preserved": [
+    "p2_bundle_v2",
+    "p2_bundle_v3_frozen_2026-12-18",
+    "p2_bundle_v4_frozen_2026-12-18",
+    "p2_bundle_v5_frozen_2026-12-18"
+  ],
+  "forecast_continuity_note": "All frozen 2027-2028 forecast epochs, comparator means, bit-symmetric 3x3 covariances, scoring equations, and synthetic unit-test values are preserved identically from p2_bundle_v5_frozen_2026-12-18; p2_bundle_v6 updates only the pre-seal Gate V0++ receipt, predicate checks, GFM table formatting, and conditional self-audit report renderer.",
+  "registration_status": "Local SHA-256 sealed pre-access specification only (no third-party public timestamp registration exists yet; both primary test dates E44=2027-01-09 and E48=2027-05-21 and backup E55=2028-01-06 are future dates relative to 2026-12-18).",
+  "scheduling_and_reducer_status": "No JWST observing program is currently scheduled or assigned for E44, E48, or E55, and no independent reduction team has been contracted or assigned yet. This protocol defines an open, pre-access test rule for future public or coordinated observations.",
+  "primary_test_epochs": [
+    44,
+    48
+  ],
+  "backup_epoch_if_one_missed": 55,
+  "excluded_unobservable_example": {
+    "ep": 50,
+    "reason": "July 2027 Horizons -170 JWST solar elongation ~48.2 deg (geocentric ~47.9 deg) is strictly outside JWST Field of Regard (85-135 deg)."
+  },
+  "visit_usability_criteria": "A new JWST transit visit is declared usable BEFORE unblinding iff: (1) uninterrupted coverage spans full ingress through full egress with >= 45 min clean baseline on each side, (2) no guide-star loss, high-gain-antenna move, or major flare overlaps ingress or egress (brief STScI-flagged out-of-transit interruptions or single-integration cosmic-ray hits strictly outside ingress/egress that leave >= 45 min clean baseline on both sides may be masked prior to unblinding with the exact masked-integration indices committed in the pre-comparison SHA-256 receipt), (3) correlated-noise GP optimization converges cleanly (gp_success=True), and (4) for dual-detector NIRSpec visits, detector mid-times agree within 3 sigma or are modeled jointly with correlated-detector shared geometry; single-detector modes (NIRISS SOSS, MIRI LRS, or one surviving NIRSpec detector when the companion detector is explicitly excluded by STScI data-quality flags before reduction) are eligible under criteria (1)-(3).",
+  "time_standard_and_shared_calibration": "Use refreshed JPL Horizons -170 ephemerides and current leap seconds to verify detector-specific BJD_TDB (EXTRACT1D.TDB-MID + 2400000.5; never apply a second barycentric correction to an already barycentric timestamp). Any documented common-mode spacecraft clock calibration error sigma_cal shared across visits enters the joint observational covariance as C_obs = diag(sigma_obs_1^2, sigma_obs_2^2) + sigma_cal^2 * ones(2,2) and enters every single-epoch marginal and survivor variance on the diagonal as sigma_obs_i^2 + sigma_cal^2 (default sigma_cal = 0 s unless documented by STScI prior to unblinding).",
+  "blinding_and_reporting_order": "Independent reduction, usability determination, masked-integration commitment (if any), and BJD_TDB mid-time + error extraction MUST be completed and SHA-256 hashed prior to comparing with predictions_2027_2028_frozen.csv. Upon unblinding, report in fixed order: (1) exact shared-mode 3-component mixture LPD and pooled-Gaussian LPD for H1_multimode_3D_mixture, (2) all remaining 10 frozen comparators (including H5b_b_circ_3D and corrected Timing_Jitter_Null_H6), (3) exact-mixture marginal composite and pooled-Gaussian marginal composite (both using S_ii = C_M,ii + sigma_obs,i^2 + sigma_cal^2), and (4) individual 1D epoch marginals, without post-hoc pruning.",
+  "primary_scoring_rule_bivariate": "For observed vector y = (T_obs(E_1), T_obs(E_2)) in BJD_TDB with residual r = 86400*(y - mu_M) in s and total covariance S = C_M + diag(sigma_obs_1^2, sigma_obs_2^2) + sigma_cal^2 * ones(2,2) in s^2, evaluate coherent bivariate Gaussian LPD = -0.5 * [ r^T S^-1 r + log det S + 2*log(2*pi) ]. For H1_multimode_3D_mixture, evaluate BOTH the exact shared-mode 3-component mixture LPD = logsumexp_m( log(1/3) + LPD_biv(m) ) (keeping one shared mode across both epochs) AND the pooled-sample Gaussian approximation (denom N-1=719; exact mixture moment covariance also archived). Note that Linear_ephemeris has exact rank-2 model covariance over all 3 epochs (44, 48, 55), while every 2-epoch pair covariance and every total observed covariance S is strictly positive definite.",
+  "secondary_scoring_rule_marginal": "Marginalizing the joint density removes the off-diagonal sigma_cal^2 while retaining sigma_cal^2 on each diagonal: for every single-epoch marginal and survivor calculation use S_ii = C_M,ii + sigma_obs,i^2 + sigma_cal^2. For Gaussian comparators (and pooled H1_multimode_3D_mixture separately), the marginal composite is sum_{i in pair} log N(T_obs(i) | mu_M(i), C_M,ii + sigma_obs,i^2 + sigma_cal^2). For the exact 3-component mixture marginal composite, compute at each epoch i the 1D mixture density LPD_1D_mix(i) = logsumexp_m( log(1/3) + log N(T_obs(i) | mu_m(i), C_m,ii + sigma_obs,i^2 + sigma_cal^2) ) and sum LPD_1D_mix(i) across the two epochs (keeping pooled and mixture marginals separate).",
+  "missing_visit_fallback_rule": "If exactly one of E44 or E48 is obtained and passes usability criteria, immediately score the surviving epoch's 1D marginal LPD using S_ii = C_M,ii + sigma_obs,i^2 + sigma_cal^2 (including the 1D 3-component mixture marginal; any documented common calibration uncertainty sigma_cal applies to the surviving measurement) strictly as an INTERIM diagnostic (never double-counted). Once designated backup E55 (2028-01-06, JWST elong 114.97 deg) is observed and passes usability criteria, the pre-frozen bivariate pair (survivor, E55) - using the exact 2x2 submatrix archived in backup_pair_E44_E55 or backup_pair_E48_E55 of each comparator and mixture component - REPLACES (E44, E48) as the primary bivariate test statistic. If NEITHER E44 nor E48 is obtained or passes usability criteria, explicitly record that no pre-specified two-epoch prospective test exists within this freeze (if E55 alone is later obtained and usable, score it strictly as a single-epoch 1D marginal diagnostic only).",
+  "scientific_interpretation_rule": "Assess three distinct questions separately: (1) rejection of constant-period Linear_ephemeris and fitted-jitter Timing_Jitter_Null_H6, (2) discrimination of the secondary ~0.30 alias (where H1_multimode_3D_mixture separates from Rival_data_peak_sine by +3.33 min at E44 and +3.26 min at E48, and from Rival_literal_0p300_sine by +3.30 min at E44 and +3.20 min at E48; no >10 sigma overclaim), and (3) causal gravitational phase-locking vs uncoupled Fixed_Radica_sine (which differ by only +17.36 s at E44 and +25.38 s at E48) and circular-b H5b_b_circ_3D (which sits -4.11 s, -4.98 s, and -10.22 s relative to H1_multimode at E44, E48, and E55), requiring multi-epoch phase drift or independent dynamical/shape tests to separate.",
+  "dynamic_separation_summary": {
+    "h1_mix_minus_rival_peak_E44_min": 3.3324985206127167,
+    "h1_mix_minus_rival_peak_E48_min": 3.2634859532117844,
+    "h1_mix_minus_rival_literal_E44_min": 3.2985813170671463,
+    "h1_mix_minus_rival_literal_E48_min": 3.2035942375659943,
+    "h1_mix_minus_radica_E44_s": 17.359189689159393,
+    "h1_mix_minus_radica_E48_s": 25.379423797130585,
+    "h5b_minus_h1_mix_E44_s": -4.111906886100769,
+    "h5b_minus_h1_mix_E48_s": -4.98029887676239,
+    "h5b_minus_h1_mix_E55_s": -10.218089818954468
+  },
+  "bivariate_E44_E48_comparators": {
+    "H1_multimode_3D_mixture": {
+      "epochs_3": [
+        44,
+        48,
+        55
+      ],
+      "mu_bjd_tdb": [
+        2461414.828598719,
+        2461546.5893845903
+      ],
+      "sigma_s": [
+        15.421136681806408,
+        15.754855086201191
+      ],
+      "cov_s2_C11_C12_C22": [
+        237.81145655895514,
+        234.4766576710064,
+        248.21545878719954
+      ],
+      "corr_E44_E48": 0.9650922220488262,
+      "mu_E44_E48_E55_bjd_tdb": [
+        2461414.828598719,
+        2461546.5893845903,
+        2461777.1692958996
+      ],
+      "sigma_E44_E48_E55_s": [
+        15.421136681806408,
+        15.754855086201191,
+        19.56229843108248
+      ],
+      "cov_3x3_E44_E48_E55_s2": [
+        [
+          237.81145655895514,
+          234.4766576710064,
+          290.824846733941
+        ],
+        [
+          234.4766576710064,
+          248.21545878719954,
+          305.0038274717731
+        ],
+        [
+          290.824846733941,
+          305.0038274717731,
+          382.68351990673204
+        ]
+      ],
+      "backup_pair_E44_E55": {
+        "epochs": [
+          44,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461414.828598719,
+          2461777.1692958996
+        ],
+        "sigma_s": [
+          15.421136681806408,
+          19.56229843108248
+        ],
+        "cov_s2_C11_C12_C22": [
+          237.81145655895514,
+          290.824846733941,
+          382.68351990673204
+        ],
+        "corr_E44_E55": 0.9640404160393591
+      },
+      "backup_pair_E48_E55": {
+        "epochs": [
+          48,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461546.5893845903,
+          2461777.1692958996
+        ],
+        "sigma_s": [
+          15.754855086201191,
+          19.56229843108248
+        ],
+        "cov_s2_C11_C12_C22": [
+          248.21545878719954,
+          305.0038274717731,
+          382.68351990673204
+        ],
+        "corr_E48_E55": 0.989625771404405
+      },
+      "gaussian_approx_cov_convention": "pooled_sample_cov_denom_N_minus_1_719",
+      "exact_gaussian_mixture_moment_cov_3x3_s2": [
+        [
+          237.72251724880277,
+          234.3634192569821,
+          290.69310440812495
+        ],
+        [
+          234.3634192569821,
+          248.1247810928897,
+          304.8917208366913
+        ],
+        [
+          290.69310440812495,
+          304.8917208366913,
+          382.5663241620649
+        ]
+      ],
+      "exact_gaussian_mixture_moment_E44_E48_C11_C12_C22": [
+        237.72251724880277,
+        234.3634192569821,
+        248.1247810928897
+      ],
+      "description": "Conditional equal-weight 3-mode finite-sample sensitivity forecast over shape-compatible eccentric-b modes H1_opt, H1_alt, H1b (720 fixed-jitter MCMC draws; NOT converged posterior probabilities and NOT claiming mode completeness; circular-b BIC leader H5b is tracked separately as H5b_b_circ_3D)",
+      "mixture_components": [
+        {
+          "mode": "H1_opt_c_9p21d",
+          "weight": 0.3333333333333333,
+          "epochs_3": [
+            44,
+            48,
+            55
+          ],
+          "mu_bjd_tdb": [
+            2461414.8284056615,
+            2461546.5891902554
+          ],
+          "sigma_s": [
+            8.90594112282269,
+            6.9778807257207776
+          ],
+          "cov_s2_C11_C12_C22": [
+            79.31578728318428,
+            48.624287926503115,
+            48.69081942238552
+          ],
+          "corr_E44_E48": 0.7824379256242966,
+          "mu_E44_E48_E55_bjd_tdb": [
+            2461414.8284056615,
+            2461546.5891902554,
+            2461777.169060138
+          ],
+          "sigma_E44_E48_E55_s": [
+            8.90594112282269,
+            6.9778807257207776,
+            9.135830873547643
+          ],
+          "cov_3x3_E44_E48_E55_s2": [
+            [
+              79.31578728318428,
+              48.624287926503115,
+              68.42000706362316
+            ],
+            [
+              48.624287926503115,
+              48.69081942238552,
+              62.39402257126985
+            ],
+            [
+              68.42000706362316,
+              62.39402257126985,
+              83.4634057500663
+            ]
+          ],
+          "backup_pair_E44_E55": {
+            "epochs": [
+              44,
+              55
+            ],
+            "mu_bjd_tdb": [
+              2461414.8284056615,
+              2461777.169060138
+            ],
+            "sigma_s": [
+              8.90594112282269,
+              9.135830873547643
+            ],
+            "cov_s2_C11_C12_C22": [
+              79.31578728318428,
+              68.42000706362316,
+              83.4634057500663
+            ],
+            "corr_E44_E55": 0.8409210886557463
+          },
+          "backup_pair_E48_E55": {
+            "epochs": [
+              48,
+              55
+            ],
+            "mu_bjd_tdb": [
+              2461546.5891902554,
+              2461777.169060138
+            ],
+            "sigma_s": [
+              6.9778807257207776,
+              9.135830873547643
+            ],
+            "cov_s2_C11_C12_C22": [
+              48.69081942238552,
+              62.39402257126985,
+              83.4634057500663
+            ],
+            "corr_E48_E55": 0.9787491386703844
+          }
+        },
+        {
+          "mode": "H1_alt_c_9p21d",
+          "weight": 0.3333333333333333,
+          "epochs_3": [
+            44,
+            48,
+            55
+          ],
+          "mu_bjd_tdb": [
+            2461414.8286048225,
+            2461546.589385412
+          ],
+          "sigma_s": [
+            7.054954524091829,
+            7.924255735558498
+          ],
+          "cov_s2_C11_C12_C22": [
+            49.77238333700376,
+            52.167172701510744,
+            62.79382896253175
+          ],
+          "corr_E44_E48": 0.9331352560995254,
+          "mu_E44_E48_E55_bjd_tdb": [
+            2461414.8286048225,
+            2461546.589385412,
+            2461777.1692905854
+          ],
+          "sigma_E44_E48_E55_s": [
+            7.054954524091829,
+            7.924255735558498,
+            10.047392738082035
+          ],
+          "cov_3x3_E44_E48_E55_s2": [
+            [
+              49.77238333700376,
+              52.167172701510744,
+              62.32667112466894
+            ],
+            [
+              52.167172701510744,
+              62.79382896253175,
+              77.36635975254224
+            ],
+            [
+              62.32667112466894,
+              77.36635975254224,
+              100.95010083326362
+            ]
+          ],
+          "backup_pair_E44_E55": {
+            "epochs": [
+              44,
+              55
+            ],
+            "mu_bjd_tdb": [
+              2461414.8286048225,
+              2461777.1692905854
+            ],
+            "sigma_s": [
+              7.054954524091829,
+              10.047392738082035
+            ],
+            "cov_s2_C11_C12_C22": [
+              49.77238333700376,
+              62.32667112466894,
+              100.95010083326362
+            ],
+            "corr_E44_E55": 0.8792782582973688
+          },
+          "backup_pair_E48_E55": {
+            "epochs": [
+              48,
+              55
+            ],
+            "mu_bjd_tdb": [
+              2461546.589385412,
+              2461777.1692905854
+            ],
+            "sigma_s": [
+              7.924255735558498,
+              10.047392738082035
+            ],
+            "cov_s2_C11_C12_C22": [
+              62.79382896253175,
+              77.36635975254224,
+              100.95010083326362
+            ],
+            "corr_E48_E55": 0.9717181205024251
+          }
+        },
+        {
+          "mode": "H1b_c_9p21d_free3Dnode",
+          "weight": 0.3333333333333333,
+          "epochs_3": [
+            44,
+            48,
+            55
+          ],
+          "mu_bjd_tdb": [
+            2461414.828785674,
+            2461546.5895781023
+          ],
+          "sigma_s": [
+            6.682532375630309,
+            8.451203496263819
+          ],
+          "cov_s2_C11_C12_C22": [
+            44.65623895134726,
+            52.12447840997813,
+            71.42284053526178
+          ],
+          "corr_E44_E48": 0.9229583250420215,
+          "mu_E44_E48_E55_bjd_tdb": [
+            2461414.828785674,
+            2461546.5895781023,
+            2461777.169536974
+          ],
+          "sigma_E44_E48_E55_s": [
+            6.682532375630309,
+            8.451203496263819,
+            10.691425667241532
+          ],
+          "cov_3x3_E44_E48_E55_s2": [
+            [
+              44.65623895134726,
+              52.12447840997813,
+              65.35683449534706
+            ],
+            [
+              52.12447840997813,
+              71.42284053526178,
+              84.68146450883977
+            ],
+            [
+              65.35683449534706,
+              84.68146450883977,
+              114.30658279815103
+            ]
+          ],
+          "backup_pair_E44_E55": {
+            "epochs": [
+              44,
+              55
+            ],
+            "mu_bjd_tdb": [
+              2461414.828785674,
+              2461777.169536974
+            ],
+            "sigma_s": [
+              6.682532375630309,
+              10.691425667241532
+            ],
+            "cov_s2_C11_C12_C22": [
+              44.65623895134726,
+              65.35683449534706,
+              114.30658279815103
+            ],
+            "corr_E44_E55": 0.9147750627160907
+          },
+          "backup_pair_E48_E55": {
+            "epochs": [
+              48,
+              55
+            ],
+            "mu_bjd_tdb": [
+              2461546.5895781023,
+              2461777.169536974
+            ],
+            "sigma_s": [
+              8.451203496263819,
+              10.691425667241532
+            ],
+            "cov_s2_C11_C12_C22": [
+              71.42284053526178,
+              84.68146450883977,
+              114.30658279815103
+            ],
+            "corr_E48_E55": 0.9372041007801366
+          }
+        }
+      ]
+    },
+    "H5b_b_circ_3D": {
+      "epochs_3": [
+        44,
+        48,
+        55
+      ],
+      "mu_bjd_tdb": [
+        2461414.8285511276,
+        2461546.589326948
+      ],
+      "sigma_s": [
+        6.230691291662902,
+        7.838347562790648
+      ],
+      "cov_s2_C11_C12_C22": [
+        38.82151397200392,
+        39.87164474571077,
+        61.43969251510609
+      ],
+      "corr_E44_E48": 0.8164007599224141,
+      "mu_E44_E48_E55_bjd_tdb": [
+        2461414.8285511276,
+        2461546.589326948,
+        2461777.1691776346
+      ],
+      "sigma_E44_E48_E55_s": [
+        6.230691291662902,
+        7.838347562790648,
+        10.272717550154688
+      ],
+      "cov_3x3_E44_E48_E55_s2": [
+        [
+          38.82151397200392,
+          39.87164474571077,
+          46.061259070654934
+        ],
+        [
+          39.87164474571077,
+          61.43969251510609,
+          78.33166089442224
+        ],
+        [
+          46.061259070654934,
+          78.33166089442224,
+          105.52872586525613
+        ]
+      ],
+      "backup_pair_E44_E55": {
+        "epochs": [
+          44,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461414.8285511276,
+          2461777.1691776346
+        ],
+        "sigma_s": [
+          6.230691291662902,
+          10.272717550154688
+        ],
+        "cov_s2_C11_C12_C22": [
+          38.82151397200392,
+          46.061259070654934,
+          105.52872586525613
+        ],
+        "corr_E44_E55": 0.7196382250988641
+      },
+      "backup_pair_E48_E55": {
+        "epochs": [
+          48,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461546.589326948,
+          2461777.1691776346
+        ],
+        "sigma_s": [
+          7.838347562790648,
+          10.272717550154688
+        ],
+        "cov_s2_C11_C12_C22": [
+          61.43969251510609,
+          78.33166089442224,
+          105.52872586525613
+        ],
+        "corr_E48_E55": 0.9728087563785716
+      },
+      "chi2_red_scale": 1.0,
+      "diag_reg_formula": "1e-5 / eps_i^2 (conditional regularized Gauss-Newton approximation at fixed MLE jitters)",
+      "description": "Recovered Stage-2 polished 3D circular-b state (ledger row 133, N=178 BIC leader 1028.37, e_b=0, opposing E21/E22 shared-geometry flux Delta chi2=+67.94) with conditional regularized Gauss-Newton covariance"
+    },
+    "H1_opt_3D_local": {
+      "mode": "H1_opt_c_9p21d",
+      "weight": 0.3333333333333333,
+      "epochs_3": [
+        44,
+        48,
+        55
+      ],
+      "mu_bjd_tdb": [
+        2461414.8284056615,
+        2461546.5891902554
+      ],
+      "sigma_s": [
+        8.90594112282269,
+        6.9778807257207776
+      ],
+      "cov_s2_C11_C12_C22": [
+        79.31578728318428,
+        48.624287926503115,
+        48.69081942238552
+      ],
+      "corr_E44_E48": 0.7824379256242966,
+      "mu_E44_E48_E55_bjd_tdb": [
+        2461414.8284056615,
+        2461546.5891902554,
+        2461777.169060138
+      ],
+      "sigma_E44_E48_E55_s": [
+        8.90594112282269,
+        6.9778807257207776,
+        9.135830873547643
+      ],
+      "cov_3x3_E44_E48_E55_s2": [
+        [
+          79.31578728318428,
+          48.624287926503115,
+          68.42000706362316
+        ],
+        [
+          48.624287926503115,
+          48.69081942238552,
+          62.39402257126985
+        ],
+        [
+          68.42000706362316,
+          62.39402257126985,
+          83.4634057500663
+        ]
+      ],
+      "backup_pair_E44_E55": {
+        "epochs": [
+          44,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461414.8284056615,
+          2461777.169060138
+        ],
+        "sigma_s": [
+          8.90594112282269,
+          9.135830873547643
+        ],
+        "cov_s2_C11_C12_C22": [
+          79.31578728318428,
+          68.42000706362316,
+          83.4634057500663
+        ],
+        "corr_E44_E55": 0.8409210886557463
+      },
+      "backup_pair_E48_E55": {
+        "epochs": [
+          48,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461546.5891902554,
+          2461777.169060138
+        ],
+        "sigma_s": [
+          6.9778807257207776,
+          9.135830873547643
+        ],
+        "cov_s2_C11_C12_C22": [
+          48.69081942238552,
+          62.39402257126985,
+          83.4634057500663
+        ],
+        "corr_E48_E55": 0.9787491386703844
+      },
+      "description": "Conditional fixed-jitter 4-chain finite-sample forecast around H1_opt (shared node, high e_b)"
+    },
+    "H1_alt_3D_local": {
+      "mode": "H1_alt_c_9p21d",
+      "weight": 0.3333333333333333,
+      "epochs_3": [
+        44,
+        48,
+        55
+      ],
+      "mu_bjd_tdb": [
+        2461414.8286048225,
+        2461546.589385412
+      ],
+      "sigma_s": [
+        7.054954524091829,
+        7.924255735558498
+      ],
+      "cov_s2_C11_C12_C22": [
+        49.77238333700376,
+        52.167172701510744,
+        62.79382896253175
+      ],
+      "corr_E44_E48": 0.9331352560995254,
+      "mu_E44_E48_E55_bjd_tdb": [
+        2461414.8286048225,
+        2461546.589385412,
+        2461777.1692905854
+      ],
+      "sigma_E44_E48_E55_s": [
+        7.054954524091829,
+        7.924255735558498,
+        10.047392738082035
+      ],
+      "cov_3x3_E44_E48_E55_s2": [
+        [
+          49.77238333700376,
+          52.167172701510744,
+          62.32667112466894
+        ],
+        [
+          52.167172701510744,
+          62.79382896253175,
+          77.36635975254224
+        ],
+        [
+          62.32667112466894,
+          77.36635975254224,
+          100.95010083326362
+        ]
+      ],
+      "backup_pair_E44_E55": {
+        "epochs": [
+          44,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461414.8286048225,
+          2461777.1692905854
+        ],
+        "sigma_s": [
+          7.054954524091829,
+          10.047392738082035
+        ],
+        "cov_s2_C11_C12_C22": [
+          49.77238333700376,
+          62.32667112466894,
+          100.95010083326362
+        ],
+        "corr_E44_E55": 0.8792782582973688
+      },
+      "backup_pair_E48_E55": {
+        "epochs": [
+          48,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461546.589385412,
+          2461777.1692905854
+        ],
+        "sigma_s": [
+          7.924255735558498,
+          10.047392738082035
+        ],
+        "cov_s2_C11_C12_C22": [
+          62.79382896253175,
+          77.36635975254224,
+          100.95010083326362
+        ],
+        "corr_E48_E55": 0.9717181205024251
+      },
+      "description": "Conditional fixed-jitter 4-chain finite-sample forecast around H1_alt (shared node, low e_b)"
+    },
+    "H1b_3D_free_node_local": {
+      "mode": "H1b_c_9p21d_free3Dnode",
+      "weight": 0.3333333333333333,
+      "epochs_3": [
+        44,
+        48,
+        55
+      ],
+      "mu_bjd_tdb": [
+        2461414.828785674,
+        2461546.5895781023
+      ],
+      "sigma_s": [
+        6.682532375630309,
+        8.451203496263819
+      ],
+      "cov_s2_C11_C12_C22": [
+        44.65623895134726,
+        52.12447840997813,
+        71.42284053526178
+      ],
+      "corr_E44_E48": 0.9229583250420215,
+      "mu_E44_E48_E55_bjd_tdb": [
+        2461414.828785674,
+        2461546.5895781023,
+        2461777.169536974
+      ],
+      "sigma_E44_E48_E55_s": [
+        6.682532375630309,
+        8.451203496263819,
+        10.691425667241532
+      ],
+      "cov_3x3_E44_E48_E55_s2": [
+        [
+          44.65623895134726,
+          52.12447840997813,
+          65.35683449534706
+        ],
+        [
+          52.12447840997813,
+          71.42284053526178,
+          84.68146450883977
+        ],
+        [
+          65.35683449534706,
+          84.68146450883977,
+          114.30658279815103
+        ]
+      ],
+      "backup_pair_E44_E55": {
+        "epochs": [
+          44,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461414.828785674,
+          2461777.169536974
+        ],
+        "sigma_s": [
+          6.682532375630309,
+          10.691425667241532
+        ],
+        "cov_s2_C11_C12_C22": [
+          44.65623895134726,
+          65.35683449534706,
+          114.30658279815103
+        ],
+        "corr_E44_E55": 0.9147750627160907
+      },
+      "backup_pair_E48_E55": {
+        "epochs": [
+          48,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461546.5895781023,
+          2461777.169536974
+        ],
+        "sigma_s": [
+          8.451203496263819,
+          10.691425667241532
+        ],
+        "cov_s2_C11_C12_C22": [
+          71.42284053526178,
+          84.68146450883977,
+          114.30658279815103
+        ],
+        "corr_E48_E55": 0.9372041007801366
+      },
+      "description": "Conditional fixed-jitter 4-chain finite-sample forecast around H1b (free 3D node)"
+    },
+    "Linear_ephemeris": {
+      "epochs_3": [
+        44,
+        48,
+        55
+      ],
+      "mu_bjd_tdb": [
+        2461414.8288114574,
+        2461546.5887455763
+      ],
+      "sigma_s": [
+        6.250827538300651,
+        7.088086276317459
+      ],
+      "cov_s2_C11_C12_C22": [
+        39.07284491357778,
+        44.262044727083875,
+        50.2409670605199
+      ],
+      "corr_E44_E48": 0.9989987866792058,
+      "mu_E44_E48_E55_bjd_tdb": [
+        2461414.8288114574,
+        2461546.5887455763,
+        2461777.1686302847
+      ],
+      "sigma_E44_E48_E55_s": [
+        6.250827538300651,
+        7.088086276317459,
+        8.578211960824431
+      ],
+      "cov_3x3_E44_E48_E55_s2": [
+        [
+          39.07284491357778,
+          44.262044727083875,
+          53.34314440071955
+        ],
+        [
+          44.262044727083875,
+          50.2409670605199,
+          60.704081144032926
+        ],
+        [
+          53.34314440071955,
+          60.704081144032926,
+          73.58572044483134
+        ]
+      ],
+      "backup_pair_E44_E55": {
+        "epochs": [
+          44,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461414.8288114574,
+          2461777.1686302847
+        ],
+        "sigma_s": [
+          6.250827538300651,
+          8.578211960824431
+        ],
+        "cov_s2_C11_C12_C22": [
+          39.07284491357778,
+          53.34314440071955,
+          73.58572044483134
+        ],
+        "corr_E44_E55": 0.9948195753640543
+      },
+      "backup_pair_E48_E55": {
+        "epochs": [
+          48,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461546.5887455763,
+          2461777.1686302847
+        ],
+        "sigma_s": [
+          7.088086276317459,
+          8.578211960824431
+        ],
+        "cov_s2_C11_C12_C22": [
+          50.2409670605199,
+          60.704081144032926,
+          73.58572044483134
+        ],
+        "corr_E48_E55": 0.9983713771126159
+      },
+      "description": "Weighted linear ephemeris on 9 JWST GP mid-times (no excess timing jitter)"
+    },
+    "Timing_Jitter_Null_H6": {
+      "epochs_3": [
+        44,
+        48,
+        55
+      ],
+      "mu_bjd_tdb": [
+        2461414.828813866,
+        2461546.588756538
+      ],
+      "sigma_s": [
+        55.32178531448313,
+        59.102926589029245
+      ],
+      "cov_s2_C11_C12_C22": [
+        3060.4999303817613,
+        1776.2170298110357,
+        3493.15593138818
+      ],
+      "corr_E44_E48": 0.5432388940034641,
+      "mu_E44_E48_E55_bjd_tdb": [
+        2461414.828813866,
+        2461546.588756538,
+        2461777.168656216
+      ],
+      "sigma_E44_E48_E55_s": [
+        55.32178531448313,
+        59.102926589029245,
+        66.25882392353392
+      ],
+      "cov_3x3_E44_E48_E55_s2": [
+        [
+          3060.4999303817613,
+          1776.2170298110357,
+          2129.349609858841
+        ],
+        [
+          1776.2170298110357,
+          3493.15593138818,
+          2411.0984067892778
+        ],
+        [
+          2129.349609858841,
+          2411.0984067892778,
+          4390.231747729871
+        ]
+      ],
+      "backup_pair_E44_E55": {
+        "epochs": [
+          44,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461414.828813866,
+          2461777.168656216
+        ],
+        "sigma_s": [
+          55.32178531448313,
+          66.25882392353392
+        ],
+        "cov_s2_C11_C12_C22": [
+          3060.4999303817613,
+          2129.349609858841,
+          4390.231747729871
+        ],
+        "corr_E44_E55": 0.5809076054872774
+      },
+      "backup_pair_E48_E55": {
+        "epochs": [
+          48,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461546.588756538,
+          2461777.168656216
+        ],
+        "sigma_s": [
+          59.102926589029245,
+          66.25882392353392
+        ],
+        "cov_s2_C11_C12_C22": [
+          3493.15593138818,
+          2411.0984067892778,
+          4390.231747729871
+        ],
+        "corr_E48_E55": 0.6156901799189147
+      },
+      "sigma_ttv_s": 38.54961668178205,
+      "fitted_ephemeris_beta_s_and_s_per_orb": [
+        -2.3791149013365525,
+        0.2737342241543058
+      ],
+      "description": "Fitted-jitter linear ephemeris plug-in predictive distribution using V = diag(sigma_i^2 + j^2) in BOTH training and prediction: mu* = T0_ref + E* P_ref + X* (X^T V^-1 X)^-1 X^T V^-1 y / 86400 and C* = X* (X^T V^-1 X)^-1 X*^T + j^2 I (exact at fixed MLE j; marginalizing over j is separate)"
+    },
+    "Fixed_Radica_sine": {
+      "epochs_3": [
+        44,
+        48,
+        55
+      ],
+      "mu_bjd_tdb": [
+        2461414.8283978025,
+        2461546.589090847
+      ],
+      "sigma_s": [
+        6.8594391148431235,
+        7.863846409362743
+      ],
+      "cov_s2_C11_C12_C22": [
+        47.05190497023982,
+        34.944573649919036,
+        61.84008035004731
+      ],
+      "corr_E44_E48": 0.6478226345182914,
+      "mu_E44_E48_E55_bjd_tdb": [
+        2461414.8283978025,
+        2461546.589090847,
+        2461777.1688291472
+      ],
+      "sigma_E44_E48_E55_s": [
+        6.8594391148431235,
+        7.863846409362743,
+        9.626007326587949
+      ],
+      "cov_3x3_E44_E48_E55_s2": [
+        [
+          47.05190497023982,
+          34.944573649919036,
+          42.66020192239099
+        ],
+        [
+          34.944573649919036,
+          61.84008035004731,
+          75.03079064632179
+        ],
+        [
+          42.66020192239099,
+          75.03079064632179,
+          92.66001705152489
+        ]
+      ],
+      "backup_pair_E44_E55": {
+        "epochs": [
+          44,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461414.8283978025,
+          2461777.1688291472
+        ],
+        "sigma_s": [
+          6.8594391148431235,
+          9.626007326587949
+        ],
+        "cov_s2_C11_C12_C22": [
+          47.05190497023982,
+          42.66020192239099,
+          92.66001705152489
+        ],
+        "corr_E44_E55": 0.6460827015693601
+      },
+      "backup_pair_E48_E55": {
+        "epochs": [
+          48,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461546.589090847,
+          2461777.1688291472
+        ],
+        "sigma_s": [
+          7.863846409362743,
+          9.626007326587949
+        ],
+        "cov_s2_C11_C12_C22": [
+          61.84008035004731,
+          75.03079064632179,
+          92.66001705152489
+        ],
+        "corr_E48_E55": 0.991193196525404
+      },
+      "freq_cyc_orb": 0.4223670062559739,
+      "description": "Empirical sine at exact pre-JWST Radica+2022 synodic frequency (conditioned on fixed f)"
+    },
+    "Rival_data_peak_sine": {
+      "epochs_3": [
+        44,
+        48,
+        55
+      ],
+      "mu_bjd_tdb": [
+        2461414.826284484,
+        2461546.5871182806
+      ],
+      "sigma_s": [
+        13.280180603741186,
+        10.590027361970888
+      ],
+      "cov_s2_C11_C12_C22": [
+        176.36319686798365,
+        133.42741699071541,
+        112.1486795272921
+      ],
+      "corr_E44_E48": 0.9487330178153526,
+      "mu_E44_E48_E55_bjd_tdb": [
+        2461414.826284484,
+        2461546.5871182806,
+        2461777.1671475843
+      ],
+      "sigma_E44_E48_E55_s": [
+        13.280180603741186,
+        10.590027361970888,
+        11.058550913582211
+      ],
+      "cov_3x3_E44_E48_E55_s2": [
+        [
+          176.36319686798365,
+          133.42741699071541,
+          134.27496554023628
+        ],
+        [
+          133.42741699071541,
+          112.1486795272921,
+          115.26300119204029
+        ],
+        [
+          134.27496554023628,
+          115.26300119204029,
+          122.29154830828995
+        ]
+      ],
+      "backup_pair_E44_E55": {
+        "epochs": [
+          44,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461414.826284484,
+          2461777.1671475843
+        ],
+        "sigma_s": [
+          13.280180603741186,
+          11.058550913582211
+        ],
+        "cov_s2_C11_C12_C22": [
+          176.36319686798365,
+          134.27496554023628,
+          122.29154830828995
+        ],
+        "corr_E44_E55": 0.9143086879885937
+      },
+      "backup_pair_E48_E55": {
+        "epochs": [
+          48,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461546.5871182806,
+          2461777.1671475843
+        ],
+        "sigma_s": [
+          10.590027361970888,
+          11.058550913582211
+        ],
+        "cov_s2_C11_C12_C22": [
+          112.1486795272921,
+          115.26300119204029,
+          122.29154830828995
+        ],
+        "corr_E48_E55": 0.9842255149956404
+      },
+      "freq_cyc_orb": 0.2998290790790791,
+      "description": "In-sample secondary grid peak f=0.299829 cyc/orb (conditioned on fixed f)"
+    },
+    "Rival_literal_0p300_sine": {
+      "epochs_3": [
+        44,
+        48,
+        55
+      ],
+      "mu_bjd_tdb": [
+        2461414.8263080376,
+        2461546.587159872
+      ],
+      "sigma_s": [
+        13.186925749429195,
+        10.450383013087821
+      ],
+      "cov_s2_C11_C12_C22": [
+        173.89501072095874,
+        130.5760517278162,
+        109.2105051202345
+      ],
+      "corr_E44_E48": 0.9475186431677513,
+      "mu_E44_E48_E55_bjd_tdb": [
+        2461414.8263080376,
+        2461546.587159872,
+        2461777.1671842453
+      ],
+      "sigma_E44_E48_E55_s": [
+        13.186925749429195,
+        10.450383013087821,
+        10.943948946872114
+      ],
+      "cov_3x3_E44_E48_E55_s2": [
+        [
+          173.89501072095874,
+          130.5760517278162,
+          131.62606076065725
+        ],
+        [
+          130.5760517278162,
+          109.2105051202345,
+          112.4674288236667
+        ],
+        [
+          131.62606076065725,
+          112.4674288236667,
+          119.77001855174325
+        ]
+      ],
+      "backup_pair_E44_E55": {
+        "epochs": [
+          44,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461414.8263080376,
+          2461777.1671842453
+        ],
+        "sigma_s": [
+          13.186925749429195,
+          10.943948946872114
+        ],
+        "cov_s2_C11_C12_C22": [
+          173.89501072095874,
+          131.62606076065725,
+          119.77001855174325
+        ],
+        "corr_E44_E55": 0.9120617966066666
+      },
+      "backup_pair_E48_E55": {
+        "epochs": [
+          48,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461546.587159872,
+          2461777.1671842453
+        ],
+        "sigma_s": [
+          10.450383013087821,
+          10.943948946872114
+        ],
+        "cov_s2_C11_C12_C22": [
+          109.2105051202345,
+          112.4674288236667,
+          119.77001855174325
+        ],
+        "corr_E48_E55": 0.9833780276726991
+      },
+      "freq_cyc_orb": 0.3,
+      "description": "Literal f=0.300000 cyc/orb secondary alias (conditioned on fixed f)"
+    },
+    "H2_fixed_8p997d_3D": {
+      "epochs_3": [
+        44,
+        48,
+        55
+      ],
+      "mu_bjd_tdb": [
+        2461414.828405941,
+        2461546.588906143
+      ],
+      "sigma_s": [
+        13.129709479258555,
+        11.614513070377265
+      ],
+      "cov_s2_C11_C12_C22": [
+        172.38927100973197,
+        129.21354453164858,
+        134.89691386196435
+      ],
+      "corr_E44_E48": 0.8473286994015553,
+      "mu_E44_E48_E55_bjd_tdb": [
+        2461414.828405941,
+        2461546.588906143,
+        2461777.1686720084
+      ],
+      "sigma_E44_E48_E55_s": [
+        13.129709479258555,
+        11.614513070377265,
+        15.986199329297975
+      ],
+      "cov_3x3_E44_E48_E55_s2": [
+        [
+          172.38927100973197,
+          129.21354453164858,
+          200.19642891976792
+        ],
+        [
+          129.21354453164858,
+          134.89691386196435,
+          153.17396885205727
+        ],
+        [
+          200.19642891976792,
+          153.17396885205727,
+          255.558568996047
+        ]
+      ],
+      "backup_pair_E44_E55": {
+        "epochs": [
+          44,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461414.828405941,
+          2461777.1686720084
+        ],
+        "sigma_s": [
+          13.129709479258555,
+          15.986199329297975
+        ],
+        "cov_s2_C11_C12_C22": [
+          172.38927100973197,
+          200.19642891976792,
+          255.558568996047
+        ],
+        "corr_E44_E55": 0.9537970742930445
+      },
+      "backup_pair_E48_E55": {
+        "epochs": [
+          48,
+          55
+        ],
+        "mu_bjd_tdb": [
+          2461546.588906143,
+          2461777.1686720084
+        ],
+        "sigma_s": [
+          11.614513070377265,
+          15.986199329297975
+        ],
+        "cov_s2_C11_C12_C22": [
+          134.89691386196435,
+          153.17396885205727,
+          255.558568996047
+        ],
+        "corr_E48_E55": 0.8249710994589974
+      },
+      "chi2_red_scale": 2.636056319585889,
+      "diag_reg_formula": "1e-5 / eps_i^2 (conditional regularized Gauss-Newton approximation at fixed MLE jitters)",
+      "description": "3D Cloutier+2019 exact 8.997 d perturber (capped TRF endpoint) with conditional chi2-scaled regularized Gauss-Newton covariance"
+    }
+  },
+  "key_epoch_forecasts": {
+    "44": {
+      "ep": 44,
+      "is_past_context_at_freeze": false,
+      "obs_utc_approx_geo": "2027-01-09T07:48:10Z",
+      "bary_ltt_geo_s": 231.70194582391036,
+      "ltt_jwst_minus_earth_s": 0.46778869470421114,
+      "solar_elong_geo_deg": 118.18593264266542,
+      "solar_elong_jwst_horizons_deg": 117.93746748179885,
+      "jwst_for_observable": true,
+      "t_linear_bjd_tdb": 2461414.8288114574,
+      "err_linear_s": 6.250827538300651,
+      "t_h6_jitter_null_bjd_tdb": 2461414.828813866,
+      "err_h6_jitter_null_s": 55.32178531448313,
+      "t_h1_multimode_mean_bjd_tdb": 2461414.828598719,
+      "err_h1_multimode_s": 15.421136681822952,
+      "oc_h1_multimode_mean_min": -0.306343138217926,
+      "oc_h1_multimode_q05_min": -0.7621101289987564,
+      "oc_h1_multimode_q50_min": -0.29951155185699463,
+      "oc_h1_multimode_q95_min": 0.08928537368774414,
+      "t_h5b_b_circ_bjd_tdb": 2461414.8285511276,
+      "err_h5b_b_circ_gn_s": 6.230691291662902,
+      "oc_h5b_b_circ_min": -0.37487491965293884,
+      "t_h1_opt_map_bjd_tdb": 2461414.828454412,
+      "t_h1_opt_mean_bjd_tdb": 2461414.8284056615,
+      "err_h1_opt_local_s": 8.905941122822881,
+      "t_h1_alt_map_bjd_tdb": 2461414.8285773783,
+      "t_h1_alt_mean_bjd_tdb": 2461414.8286048225,
+      "err_h1_alt_local_s": 7.05495452409375,
+      "t_h1b_mean_bjd_tdb": 2461414.828785674,
+      "err_h1b_local_s": 6.682532375632751,
+      "t_radica_sine_bjd_tdb": 2461414.8283978025,
+      "err_radica_sine_s": 6.8594391148431235,
+      "oc_radica_sine_min": -0.5956629663705826,
+      "t_rival_data_peak_bjd_tdb": 2461414.826284484,
+      "err_rival_data_peak_s": 13.280180603741188,
+      "oc_rival_data_peak_min": -3.6388416588306427,
+      "t_rival_literal_0p300_bjd_tdb": 2461414.8263080376,
+      "err_rival_literal_0p300_s": 13.186925749429195,
+      "oc_rival_literal_0p300_min": -3.6049244552850723,
+      "t_h2_8p997d_bjd_tdb": 2461414.828405941,
+      "err_h2_8p997d_gn_s": 13.129709479258555,
+      "oc_h2_8p997d_min": -0.5839437246322632,
+      "h1_mix_minus_rival_peak_min": 3.3324985206127167,
+      "h1_mix_minus_rival_0p300_min": 3.2985813170671463,
+      "h1_mix_minus_radica_s": 17.359189689159393,
+      "h5b_minus_h1_mix_s": -4.111906886100769
+    },
+    "48": {
+      "ep": 48,
+      "is_past_context_at_freeze": false,
+      "obs_utc_approx_geo": "2027-05-21T02:04:35Z",
+      "bary_ltt_geo_s": 177.85874068680872,
+      "ltt_jwst_minus_earth_s": 0.2834810047453118,
+      "solar_elong_geo_deg": 110.66747379283512,
+      "solar_elong_jwst_horizons_deg": 110.47018838372175,
+      "jwst_for_observable": true,
+      "t_linear_bjd_tdb": 2461546.5887455763,
+      "err_linear_s": 7.088086276317458,
+      "t_h6_jitter_null_bjd_tdb": 2461546.588756538,
+      "err_h6_jitter_null_s": 59.10292658902924,
+      "t_h1_multimode_mean_bjd_tdb": 2461546.5893845903,
+      "err_h1_multimode_s": 15.754855086207543,
+      "oc_h1_multimode_mean_min": 0.920180082321167,
+      "oc_h1_multimode_q05_min": 0.5167268961668015,
+      "oc_h1_multimode_q50_min": 0.9242456406354904,
+      "oc_h1_multimode_q95_min": 1.3394629955291748,
+      "t_h5b_b_circ_bjd_tdb": 2461546.589326948,
+      "err_h5b_b_circ_gn_s": 7.838347562790648,
+      "oc_h5b_b_circ_min": 0.8371751010417938,
+      "t_h1_opt_map_bjd_tdb": 2461546.589149023,
+      "t_h1_opt_mean_bjd_tdb": 2461546.5891902554,
+      "err_h1_opt_local_s": 6.977880725766277,
+      "t_h1_alt_map_bjd_tdb": 2461546.589398416,
+      "t_h1_alt_mean_bjd_tdb": 2461546.589385412,
+      "err_h1_alt_local_s": 7.924255735564694,
+      "t_h1b_mean_bjd_tdb": 2461546.5895781023,
+      "err_h1b_local_s": 8.4512034962947,
+      "t_radica_sine_bjd_tdb": 2461546.589090847,
+      "err_radica_sine_s": 7.8638464093627425,
+      "oc_radica_sine_min": 0.4971896857023239,
+      "t_rival_data_peak_bjd_tdb": 2461546.5871182806,
+      "err_rival_data_peak_s": 10.590027361970888,
+      "oc_rival_data_peak_min": -2.3433058708906174,
+      "t_rival_literal_0p300_bjd_tdb": 2461546.587159872,
+      "err_rival_literal_0p300_s": 10.450383013087821,
+      "oc_rival_literal_0p300_min": -2.2834141552448273,
+      "t_h2_8p997d_bjd_tdb": 2461546.588906143,
+      "err_h2_8p997d_gn_s": 11.614513070377265,
+      "oc_h2_8p997d_min": 0.23121580481529236,
+      "h1_mix_minus_rival_peak_min": 3.2634859532117844,
+      "h1_mix_minus_rival_0p300_min": 3.2035942375659943,
+      "h1_mix_minus_radica_s": 25.379423797130585,
+      "h5b_minus_h1_mix_s": -4.98029887676239
+    },
+    "50": {
+      "ep": 50,
+      "is_past_context_at_freeze": false,
+      "obs_utc_approx_geo": "2027-07-25T23:20:03Z",
+      "bary_ltt_geo_s": -340.3647322940251,
+      "ltt_jwst_minus_earth_s": -1.185848015603483,
+      "solar_elong_geo_deg": 47.887314102380074,
+      "solar_elong_jwst_horizons_deg": 48.18666301631565,
+      "jwst_for_observable": false,
+      "t_linear_bjd_tdb": 2461612.468712636,
+      "err_linear_s": 7.511146385468624,
+      "t_h6_jitter_null_bjd_tdb": 2461612.468727875,
+      "err_h6_jitter_null_s": 61.084293104150746,
+      "t_h1_multimode_mean_bjd_tdb": 2461612.4691213793,
+      "err_h1_multimode_s": 13.695568712208583,
+      "oc_h1_multimode_mean_min": 0.5885906517505646,
+      "oc_h1_multimode_q05_min": 0.2432696521282196,
+      "oc_h1_multimode_q50_min": 0.5661747604608536,
+      "oc_h1_multimode_q95_min": 0.9998859465122223,
+      "t_h5b_b_circ_bjd_tdb": 2461612.468952003,
+      "err_h5b_b_circ_gn_s": 12.268910830651524,
+      "oc_h5b_b_circ_min": 0.34468866884708405,
+      "t_h1_opt_map_bjd_tdb": 2461612.468974448,
+      "t_h1_opt_mean_bjd_tdb": 2461612.469013826,
+      "err_h1_opt_local_s": 9.183605474620652,
+      "t_h1_alt_map_bjd_tdb": 2461612.46908976,
+      "t_h1_alt_mean_bjd_tdb": 2461612.4691132763,
+      "err_h1_alt_local_s": 11.513605321056822,
+      "t_h1b_mean_bjd_tdb": 2461612.469237035,
+      "err_h1b_local_s": 12.645016900239078,
+      "t_radica_sine_bjd_tdb": 2461612.4686137442,
+      "err_radica_sine_s": 9.159875185270076,
+      "oc_radica_sine_min": -0.14240384101867676,
+      "t_rival_data_peak_bjd_tdb": 2461612.4659303753,
+      "err_rival_data_peak_s": 15.381956883788707,
+      "oc_rival_data_peak_min": -4.006455168128014,
+      "t_rival_literal_0p300_bjd_tdb": 2461612.4659155854,
+      "err_rival_literal_0p300_s": 15.412525337039098,
+      "oc_rival_literal_0p300_min": -4.027752578258514,
+      "t_h2_8p997d_bjd_tdb": 2461612.4682310014,
+      "err_h2_8p997d_gn_s": 16.631071894459577,
+      "oc_h2_8p997d_min": -0.6935535371303558,
+      "h1_mix_minus_rival_peak_min": 4.595045819878578,
+      "h1_mix_minus_rival_0p300_min": 4.616343230009079,
+      "h1_mix_minus_radica_s": 43.85966956615448,
+      "h5b_minus_h1_mix_s": -14.634118974208832
+    },
+    "55": {
+      "ep": 55,
+      "is_past_context_at_freeze": false,
+      "obs_utc_approx_geo": "2028-01-06T15:59:09Z",
+      "bary_ltt_geo_s": 208.42940904267226,
+      "ltt_jwst_minus_earth_s": 0.12509401996155134,
+      "solar_elong_geo_deg": 115.22480656123363,
+      "solar_elong_jwst_horizons_deg": 114.96861792470236,
+      "jwst_for_observable": true,
+      "t_linear_bjd_tdb": 2461777.1686302847,
+      "err_linear_s": 8.578211960824431,
+      "t_h6_jitter_null_bjd_tdb": 2461777.168656216,
+      "err_h6_jitter_null_s": 66.25882392353392,
+      "t_h1_multimode_mean_bjd_tdb": 2461777.1692958996,
+      "err_h1_multimode_s": 19.562298431100288,
+      "oc_h1_multimode_mean_min": 0.9584853798151016,
+      "oc_h1_multimode_q05_min": 0.4686315357685089,
+      "oc_h1_multimode_q50_min": 0.9495536237955093,
+      "oc_h1_multimode_q95_min": 1.4800208061933517,
+      "t_h5b_b_circ_bjd_tdb": 2461777.1691776346,
+      "err_h5b_b_circ_gn_s": 10.272717550154688,
+      "oc_h5b_b_circ_min": 0.7881838828325272,
+      "t_h1_opt_map_bjd_tdb": 2461777.169013959,
+      "t_h1_opt_mean_bjd_tdb": 2461777.169060138,
+      "err_h1_opt_local_s": 9.13583087356129,
+      "t_h1_alt_map_bjd_tdb": 2461777.169291127,
+      "t_h1_alt_mean_bjd_tdb": 2461777.1692905854,
+      "err_h1_alt_local_s": 10.047392738129068,
+      "t_h1b_mean_bjd_tdb": 2461777.169536974,
+      "err_h1b_local_s": 10.691425667391412,
+      "t_radica_sine_bjd_tdb": 2461777.1688291472,
+      "err_radica_sine_s": 9.62600732658795,
+      "oc_radica_sine_min": 0.28636202216148376,
+      "t_rival_data_peak_bjd_tdb": 2461777.1671475843,
+      "err_rival_data_peak_s": 11.05855091358221,
+      "oc_rival_data_peak_min": -2.1350886672735214,
+      "t_rival_literal_0p300_bjd_tdb": 2461777.1671842453,
+      "err_rival_literal_0p300_s": 10.94394894687211,
+      "oc_rival_literal_0p300_min": -2.082296758890152,
+      "t_h2_8p997d_bjd_tdb": 2461777.1686720084,
+      "err_h2_8p997d_gn_s": 15.986199329297975,
+      "oc_h2_8p997d_min": 0.06008215248584747,
+      "h1_mix_minus_rival_peak_min": 3.093574047088623,
+      "h1_mix_minus_rival_0p300_min": 3.0407821387052536,
+      "h1_mix_minus_radica_s": 40.32740145921707,
+      "h5b_minus_h1_mix_s": -10.218089818954468
+    }
+  }
+}
